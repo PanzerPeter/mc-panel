@@ -95,3 +95,9 @@ The Players tab lists the exact addresses, including your public IP.
 
 The Geyser port is written to `config/Geyser-Fabric/config.yml` before each start, so
 several crossplay servers can run at the same time on different Bedrock ports.
+
+## License
+
+mc-panel is free software under the [GNU General Public License v3.0](LICENSE). The
+Minecraft server, Fabric, Geyser, Floodgate and the other mods the panel downloads are
+separate projects with their own licenses.

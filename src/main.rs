@@ -196,6 +196,26 @@ fn dashed(hex: &str) -> String {
     )
 }
 
+/// (uuid, whitelist name) of a Bedrock player who tried to join, from Floodgate's log line.
+/// Matching from the start of the message keeps chat text from posing as that line.
+// ponytail: latest.log only, so a server restart forgets them until their next try.
+fn seen_floodgate_player(log: &str, gamertag: &str) -> Option<(String, String)> {
+    // Floodgate's name: prefix, underscores for spaces, cut to Java's 16 characters.
+    let want: String = format!(".{}", gamertag.trim().replace(' ', "_"))
+        .chars()
+        .take(16)
+        .collect();
+    log.lines().rev().find_map(|line| {
+        let msg = line.split_once("]: ")?.1;
+        let mut w = msg
+            .strip_prefix("Floodgate player who is logged in as ")?
+            .split(' ');
+        let (name, uuid) = (w.next()?, w.next()?);
+        (name.eq_ignore_ascii_case(&want) && uuid.starts_with("00000000-0000-0000-"))
+            .then(|| (uuid.to_string(), name.to_string()))
+    })
+}
+
 /// Floodgate gives Bedrock players `UUID(0, xuid)`.
 fn floodgate_uuid(xuid: u64) -> String {
     format!(
@@ -502,10 +522,17 @@ impl App {
     /// Whitelist or op a player. Running server: whitelist via file + reload, ops via command.
     async fn set_player(&self, id: &str, p: PlayerReq) -> Result<()> {
         let dir = self.dir(id)?;
-        let (uuid, name) = if p.uuid.is_empty() {
-            self.resolve_player(&p.name, p.bedrock).await?
-        } else {
+        // GeyserMC may not know a gamertag even after a join attempt, so ask our own log first.
+        let seen = || {
+            let log = fs::read(dir.join("logs/latest.log")).ok()?;
+            seen_floodgate_player(&String::from_utf8_lossy(&log), &p.name)
+        };
+        let (uuid, name) = if !p.uuid.is_empty() {
             (p.uuid, p.name)
+        } else if let Some(found) = p.bedrock.then(seen).flatten() {
+            found
+        } else {
+            self.resolve_player(&p.name, p.bedrock).await?
         };
         if !safe_name(&name) || name.contains(' ') {
             bail!("invalid player name");
@@ -1421,6 +1448,23 @@ mod tests {
         edit_list(&p, "b", None).unwrap();
         assert_eq!(read_list(&p), json!([{ "uuid": "a", "name": "y" }]));
         fs::remove_file(p).unwrap();
+    }
+
+    #[test]
+    fn floodgate_player_from_log() {
+        let log = "\
+[21:00:00] [Server thread/INFO]: <Eve> Floodgate player who is logged in as .Bob 00000000-0000-0000-0000-000000000bad joined
+[21:45:51] [pool-4-thread-1/INFO]: Floodgate player who is logged in as .Some_Long_Gamer 00000000-0000-0000-0009-01f6a5044216 joined
+";
+        assert_eq!(
+            seen_floodgate_player(log, " some long gamertag "),
+            Some((
+                "00000000-0000-0000-0009-01f6a5044216".into(),
+                ".Some_Long_Gamer".into()
+            ))
+        );
+        assert_eq!(seen_floodgate_player(log, "Bob"), None);
+        assert_eq!(seen_floodgate_player(log, "Some"), None);
     }
 
     #[test]

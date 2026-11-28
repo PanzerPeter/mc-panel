@@ -3,6 +3,7 @@ name = "mc-panel"
 version = "0.1.0"
 edition = "2024"
 description = "Local web panel for running Fabric Minecraft servers with Bedrock crossplay on Linux"
+license = "GPL-3.0-only"
 publish = false
 
 [dependencies]
