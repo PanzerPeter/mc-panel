@@ -1,114 +1,3 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MC Panel</title>
-<style>
-:root {
-  --bg: #0f1115; --panel: #161a21; --panel2: #1c212a; --line: #2a303b; --text: #e6e9ef;
-  --dim: #a0a8b6; --accent: #5fb760; --accent2: #3d8b3f; --warn: #e5b74a; --err: #e5604a; --info: #5aa7e5;
-  --radius: 8px; --mono: ui-monospace, "JetBrains Mono", "Fira Code", monospace;
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; height: 100vh; display: grid; grid-template-columns: 260px 1fr; }
-button, input, select, textarea { font: inherit; color: inherit; }
-button { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
-button:hover:not(:disabled) { border-color: var(--dim); }
-button:disabled { opacity: .4; cursor: default; }
-button.primary { background: var(--accent2); border-color: var(--accent); }
-button.danger { color: var(--err); }
-input, select, textarea { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; width: 100%; }
-input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--info); outline-offset: -1px; }
-label { display: block; color: var(--dim); font-size: 12px; margin-bottom: 4px; }
-aside { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
-aside header { padding: 16px; border-bottom: 1px solid var(--line); }
-aside h1 { font-size: 16px; margin: 0; letter-spacing: .02em; }
-aside .sub { color: var(--dim); font-size: 12px; }
-#list { flex: 1; overflow: auto; padding: 8px; }
-.srv { padding: 10px 12px; border-radius: var(--radius); cursor: pointer; display: grid; grid-template-columns: 10px 1fr; gap: 2px 10px; align-items: center; }
-.srv:hover { background: var(--panel2); }
-.srv.sel { background: var(--panel2); box-shadow: inset 2px 0 var(--accent); }
-.srv small { grid-column: 2; color: var(--dim); }
-.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
-.dot.running { background: var(--accent); }
-.dot.starting, .dot.installing, .dot.stopping { background: var(--warn); }
-aside footer { padding: 12px; border-top: 1px solid var(--line); }
-aside footer button { width: 100%; }
-main { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-.top { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.top h2 { margin: 0; font-size: 20px; }
-.badge { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); color: var(--dim); }
-.badge.running { color: var(--accent); border-color: var(--accent2); }
-.addr { font-family: var(--mono); font-size: 12px; color: var(--dim); }
-.addr b { color: var(--text); font-weight: 500; }
-.actions { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
-.tabs { display: flex; gap: 2px; padding: 0 20px; border-bottom: 1px solid var(--line); }
-.tabs button { border: 0; background: none; border-radius: 0; padding: 10px 14px; color: var(--dim); border-bottom: 2px solid transparent; }
-.tabs button.on { color: var(--text); border-color: var(--accent); }
-.view { flex: 1; min-height: 0; overflow: auto; padding: 20px; }
-#console { display: flex; flex-direction: column; gap: 8px; height: 100%; }
-#log { flex: 1; margin: 0; background: #0a0c0f; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; overflow: auto; font: 12.5px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; }
-#log .w { color: var(--warn); } #log .e { color: var(--err); } #log .p { color: var(--info); } #log .c { color: var(--accent); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-section { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
-section h3 { margin: 0 0 12px; font-size: 14px; }
-.hint { color: var(--dim); font-size: 12px; margin: 6px 0 0; }
-.note { border-left: 3px solid var(--warn); padding: 8px 12px; background: #2a2414; border-radius: 4px; margin-bottom: 16px; }
-table { width: 100%; border-collapse: collapse; }
-td { padding: 4px 6px; border-bottom: 1px solid var(--line); }
-td:first-child { font-family: var(--mono); font-size: 12px; color: var(--dim); width: 40%; }
-.preset { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 8px; cursor: pointer; }
-.preset input { width: auto; margin-top: 3px; }
-.preset b { display: block; }
-.preset span { color: var(--dim); font-size: 12px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { font-family: var(--mono); font-size: 12px; background: var(--panel2); border: 1px solid var(--line); border-radius: 99px; padding: 3px 4px 3px 10px; display: inline-flex; gap: 6px; align-items: center; }
-.chip button { padding: 0 6px; border: 0; background: none; color: var(--dim); }
-.hit { display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
-.hit img { width: 36px; height: 36px; border-radius: 6px; background: var(--panel2); }
-.hit small { color: var(--dim); display: block; }
-.empty { display: grid; place-items: center; height: 100%; color: var(--dim); text-align: center; }
-dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 20px; width: min(560px, 92vw); }
-dialog::backdrop { background: #000a; }
-dialog h2 { margin-top: 0; font-size: 18px; }
-.row { display: flex; gap: 12px; margin-bottom: 12px; } .row > * { flex: 1; }
-.right { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-#toast { position: fixed; bottom: 16px; right: 16px; background: var(--panel2); border: 1px solid var(--err); padding: 10px 14px; border-radius: 8px; max-width: 420px; }
-.mono { font-family: var(--mono); font-size: 12px; }
-</style>
-</head>
-<body>
-<aside>
-  <header><h1>MC Panel</h1><div class="sub" id="lan"></div></header>
-  <div id="list"></div>
-  <footer><button class="primary" id="newBtn">+ New server</button></footer>
-</aside>
-<main id="main"><div class="empty"><div>No server selected.<br>Create one to get started.</div></div></main>
-<div id="toast" hidden></div>
-
-<dialog id="newDlg">
-  <form id="newForm" method="dialog">
-    <h2>New server</h2>
-    <div class="row">
-      <div><label for="nName">Name</label><input id="nName" required value="Survival"></div>
-      <div><label for="nVer">Minecraft version (Fabric)</label><select id="nVer"></select></div>
-    </div>
-    <div class="row">
-      <div><label for="nMem">Memory (MB)</label><input id="nMem" type="number" min="1024" step="512" value="4096"></div>
-      <div><label>Match a Prism instance</label><select id="nPrism"><option value="">(none)</option></select></div>
-    </div>
-    <div class="row">
-      <div><label for="nOwner">Your Java name (whitelisted and op)</label><input id="nOwner" placeholder="Steve" autocomplete="off"></div>
-    </div>
-    <label>Mod bundles</label>
-    <div id="nPresets"></div>
-    <label class="preset"><input type="checkbox" id="nEula" required><div><b>I accept the Minecraft EULA</b><span>Required by Mojang to run a server. Read it at aka.ms/MinecraftEULA</span></div></label>
-    <div class="right"><button type="button" id="newCancel">Cancel</button><button class="primary" type="submit">Create</button></div>
-  </form>
-</dialog>
-
-<script>
 const PRESETS = [
   { k: 'base', label: 'Fabric API', desc: 'Library almost every Fabric mod needs.', mods: ['fabric-api'], on: true },
   { k: 'cross', label: 'Bedrock crossplay', desc: 'Geyser + Floodgate. Tablet, phone and console players join with their own Microsoft account, no Java copy needed.', mods: ['geyser', 'floodgate'], on: true },
@@ -149,15 +38,22 @@ async function api(method, url, body) {
   if (!r.ok) throw new Error(t || r.statusText);
   return t ? JSON.parse(t) : null;
 }
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 6000); }
+function toast(msg, ok) { const t = $('#toast'); t.textContent = msg; t.className = ok ? 'ok' : ''; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 6000); }
 const safe = fn => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message); } };
 
-let meta = { versions: [], javas: [], prism: [], lan_ip: '' }, servers = [], cur = null, detail = null, tab = 'console', logNext = 0;
+let meta = { versions: [], javas: [], prism: [], lan_ip: '', public_ip: '' }, metaP = null, listKey = '', servers = [], cur = null, detail = null, tab = 'console', logNext = 0;
 let dirty = {}, cmdHist = [], cmdIdx = 0;
+
+const fmtSize = b => b >= 1 << 30 ? (b / (1 << 30)).toFixed(1) + ' GB' : (b / (1 << 20)).toFixed(1) + ' MB';
+const copyable = text => h('b', { class: 'copy', title: 'Click to copy', onclick: () => navigator.clipboard.writeText(text).then(() => toast(`Copied ${text}`, true)) }, text);
+function setHash() { history.replaceState(null, '', cur ? `#${cur}/${tab}` : '#'); }
 
 function fmtUp(s) { if (s == null) return ''; const m = Math.floor(s / 60); return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${m % 60}m`; }
 
 function renderList() {
+  const key = JSON.stringify([cur, servers]);
+  if (key === listKey) return;
+  listKey = key;
   const l = $('#list'); l.replaceChildren();
   for (const s of servers) l.append(h('div', { class: 'srv' + (s.id === cur ? ' sel' : ''), onclick: () => select(s.id) },
     h('span', { class: 'dot ' + s.status }), h('b', {}, s.cfg.name), h('small', {}, `${s.cfg.mc_version} · ${s.status}${s.rss_mb ? ` · ${s.rss_mb} MB` : ''}`)));
@@ -168,56 +64,73 @@ async function refresh() {
   servers = await api('GET', '/api/servers');
   renderList();
   const s = servers.find(x => x.id === cur);
-  if (s && detail) { detail.status = s.status; detail.rss_mb = s.rss_mb; detail.uptime = s.uptime; detail.pending = s.pending; renderTop(); }
+  if (s && detail) { Object.assign(detail, { status: s.status, rss_mb: s.rss_mb, uptime: s.uptime, pending: s.pending }); updateTop(); }
 }
 
 const select = safe(async id => {
   cur = id; logNext = 0; dirty = {};
   detail = await api('GET', `/api/servers/${id}`);
-  renderList(); renderMain();
+  if (cur !== id) return; // another server was clicked meanwhile
+  setHash(); renderList(); renderMain();
 });
 
 function act(a, body) {
-  return safe(async () => { await api('POST', `/api/servers/${cur}/${a}`, body); setTimeout(refresh, 300); if (tab !== 'console') { tab = 'console'; renderMain(); } })();
+  return safe(async () => {
+    await api('POST', `/api/servers/${cur}/${a}`, body);
+    setTimeout(safe(refresh), 300);
+    if (a === 'open' || a === 'play') return;
+    if (tab !== 'console') { tab = 'console'; setHash(); renderMain(); }
+  })();
 }
 
+let topEl = {}, prismPick = '';
 function renderTop() {
-  const d = detail, c = d.cfg, st = d.status, busy = st !== 'stopped';
-  const ip = meta.lan_ip;
+  const c = detail.cfg, ip = meta.lan_ip || '…';
   const match = meta.prism.filter(p => p.mc === c.mc_version && p.loader === 'fabric');
-  const prismSel = h('select', { id: 'prismSel', style: 'width:auto' },
+  const prismSel = h('select', { style: 'width:auto', 'aria-label': 'Prism instance' },
     (match.length ? match : meta.prism).map(p => h('option', { value: p.id }, `${p.name} (${p.mc})`)));
-  const top = h('div', { class: 'top', id: 'top' },
+  if ([...prismSel.options].some(o => o.value === prismPick)) prismSel.value = prismPick;
+  prismSel.onchange = () => prismPick = prismSel.value;
+  const btn = (label, a, cls) => h('button', { class: cls, onclick: () => act(a) }, label);
+  topEl = {
+    badge: h('span', { class: 'badge' }),
+    pending: h('span', { class: 'badge', title: 'Version or mods changed. Applied on next start.' }, 'changes pending'),
+    ram: h('span'),
+    start: btn('Start', 'start', 'primary'), stop: btn('Stop', 'stop'), restart: btn('Restart', 'restart'), kill: btn('Kill', 'kill', 'danger'),
+  };
+  const el = h('div', { class: 'top' },
     h('div', {},
-      h('div', { style: 'display:flex;gap:10px;align-items:center' }, h('h2', {}, c.name), h('span', { class: 'badge ' + st }, st + (d.uptime != null ? ' ' + fmtUp(d.uptime) : '')),
-        d.pending ? h('span', { class: 'badge', title: 'Version or mods changed. Applied on next start.' }, 'changes pending') : null),
-      h('div', { class: 'addr' }, 'Java ', h('b', {}, `${ip}:${c.port}`),
-        c.mods.includes('geyser') ? [' · Bedrock ', h('b', {}, `${ip}:${c.bedrock_port}`)] : null,
-        ` · Fabric ${c.mc_version}${d.rss_mb ? ` · ${d.rss_mb} MB RAM` : ''}`)),
-    h('div', { class: 'actions' },
-      h('button', { class: 'primary', disabled: busy, onclick: () => act('start') }, 'Start'),
-      h('button', { disabled: !['running', 'starting'].includes(st), onclick: () => act('stop') }, 'Stop'),
-      h('button', { disabled: !['running', 'starting'].includes(st), onclick: () => act('restart') }, 'Restart'),
-      h('button', { class: 'danger', disabled: !busy, onclick: () => act('kill') }, 'Kill'),
-      meta.prism.length ? [prismSel, h('button', { onclick: () => act('play', { instance: $('#prismSel').value }) }, 'Play')] : null,
-      h('button', { onclick: () => act('backup') }, 'Backup'),
-      h('button', { onclick: () => act('open') }, 'Folder')));
-  const old = $('#top');
-  if (old) {
-    const keep = old.querySelector('#prismSel')?.value;
-    old.replaceWith(top);
-    if (keep) $('#prismSel').value = keep;
-  } else return top;
+      h('div', { style: 'display:flex;gap:10px;align-items:center' }, h('h2', {}, c.name), topEl.badge, topEl.pending),
+      h('div', { class: 'addr' }, 'Java ', copyable(`${ip}:${c.port}`),
+        c.mods.includes('geyser') ? [' · Bedrock ', copyable(`${ip}:${c.bedrock_port}`)] : null,
+        ` · Fabric ${c.mc_version}`, topEl.ram)),
+    h('div', { class: 'actions' }, topEl.start, topEl.stop, topEl.restart, topEl.kill,
+      meta.prism.length ? [prismSel, h('button', { onclick: () => act('play', { instance: prismSel.value }) }, 'Play')] : null,
+      btn('Backup', 'backup'), btn('Folder', 'open')));
+  updateTop();
+  return el;
+}
+
+function updateTop() {
+  if (!topEl.badge?.isConnected) return;
+  const d = detail, st = d.status, live = ['running', 'starting'].includes(st);
+  topEl.badge.className = 'badge ' + st;
+  topEl.badge.textContent = st + (d.uptime != null ? ' ' + fmtUp(d.uptime) : '');
+  topEl.pending.hidden = !d.pending;
+  topEl.ram.textContent = d.rss_mb ? ` · ${d.rss_mb} MB RAM` : '';
+  topEl.start.disabled = st !== 'stopped';
+  topEl.stop.disabled = topEl.restart.disabled = !live;
+  topEl.kill.disabled = st === 'stopped';
 }
 
 function renderMain() {
   const m = $('#main');
   if (!detail) { m.replaceChildren(h('div', { class: 'empty' }, h('div', {}, 'No server selected.'))); return; }
-  const tabs = h('div', { class: 'tabs' }, ['console', 'players', 'settings', 'mods'].map(t =>
-    h('button', { class: t === tab ? 'on' : '', onclick: () => { tab = t; select(cur); } }, t[0].toUpperCase() + t.slice(1))));
+  const tabs = h('div', { class: 'tabs', role: 'tablist' }, Object.keys(VIEWS).map(t =>
+    h('button', { role: 'tab', class: t === tab ? 'on' : '', 'aria-selected': t === tab ? 'true' : 'false', onclick: () => { tab = t; select(cur); } }, t[0].toUpperCase() + t.slice(1))));
   const view = h('div', { class: 'view' });
   m.replaceChildren(renderTop(), tabs, view);
-  ({ console: viewConsole, players: viewPlayers, settings: viewSettings, mods: viewMods })[tab](view);
+  VIEWS[tab](view);
 }
 
 function lineClass(l) {
@@ -247,7 +160,7 @@ function viewConsole(v) {
 let polling = false;
 async function pollLog() {
   const log = $('#log');
-  if (!log || !cur || polling) return;
+  if (!log || !cur || polling || document.hidden) return;
   polling = true;
   try {
     const id = cur, r = await api('GET', `/api/servers/${id}/logs?since=${logNext}`);
@@ -328,12 +241,12 @@ function viewSettings(v) {
   const save = safe(async () => {
     if (c.mc_version !== d.cfg.mc_version && !confirm(`Change ${d.cfg.mc_version} → ${c.mc_version}?\n\nThe world is upgraded on next start and cannot be downgraded afterwards. The panel backs it up automatically first.`)) return;
     await api('PUT', `/api/servers/${cur}`, { cfg: c, props: dirty });
-    await select(cur); toast('Saved. Restart the server to apply.');
+    await select(cur); toast(d.status === 'stopped' ? 'Saved.' : 'Saved. Restart the server to apply.', true);
   });
   const del = safe(async () => {
     if (prompt(`Type "${d.cfg.name}" to delete this server and its world permanently.`) !== d.cfg.name) return;
     await api('DELETE', `/api/servers/${cur}`);
-    cur = null; detail = null; await refresh(); renderMain();
+    cur = null; detail = null; setHash(); await refresh(); renderMain();
   });
   v.append(
     d.status !== 'stopped' ? h('div', { class: 'note' }, 'The server is running. Saved changes apply after a restart.') : null,
@@ -344,7 +257,7 @@ function viewSettings(v) {
         field('loader', 'Fabric loader (blank = latest)', 'text', c.loader_version, setC('loader_version')),
         field('mem', 'Memory (MB)', 'number', c.memory_mb, setC('memory_mb')),
         field('port', 'Java port (TCP)', 'number', c.port, setC('port')),
-        field('bport', 'Bedrock port (UDP)', 'number', c.bedrock_port, setC('bedrock_port')),
+        field('bport', 'Bedrock port (TCP+UDP)', 'number', c.bedrock_port, setC('bedrock_port')),
         h('div', { style: 'grid-column:1/-1' }, h('label', { for: 'f-java' }, 'Java runtime'), javaSel),
         h('div', { style: 'grid-column:1/-1' }, field('jvm', 'Extra JVM arguments', 'text', c.jvm_args, setC('jvm_args'))))),
     h('section', {}, h('h3', {}, 'Gameplay'),
@@ -364,17 +277,17 @@ function viewMods(v) {
   const d = detail, c = d.cfg;
   const saveMods = safe(async mods => {
     await api('PUT', `/api/servers/${cur}`, { cfg: { ...c, mods }, props: {} });
-    await select(cur); tab = 'mods'; renderMain();
+    await select(cur);
   });
   const has = m => c.mods.includes(m);
-  const unmanaged = d.jars.filter(j => !d.managed.includes(j));
-  const results = h('div');
+    const results = h('div');
   const q = h('input', { placeholder: `Search Modrinth (server-side Fabric mods for ${c.mc_version})` });
   q.addEventListener('keydown', safe(async e => {
     if (e.key !== 'Enter') return;
+    results.replaceChildren(h('p', { class: 'hint' }, 'Searching…'));
     const hits = await api('GET', `/api/mods/search?q=${encodeURIComponent(q.value)}&mc=${encodeURIComponent(c.mc_version)}`);
     results.replaceChildren(...hits.map(x => h('div', { class: 'hit' },
-      h('img', { src: x.icon || '', alt: '' }),
+      h('img', { src: x.icon || '', alt: '', loading: 'lazy' }),
       h('div', {}, h('b', {}, x.title), h('small', {}, x.description)),
       h('button', { disabled: has(x.slug), onclick: () => saveMods([...c.mods, x.slug]) }, has(x.slug) ? 'Added' : 'Add'))));
     if (!hits.length) results.append(h('p', { class: 'hint' }, 'No matches.'));
@@ -395,19 +308,32 @@ function viewMods(v) {
     h('section', {}, h('h3', {}, 'Add from Modrinth'), q, results),
     h('section', {}, h('h3', {}, 'Installed jars'),
       d.jars.length ? h('div', { class: 'mono' }, d.jars.map(j => h('div', {}, (d.managed.includes(j) ? '● ' : '○ ') + j))) : h('p', { class: 'hint' }, 'None yet.'),
-      h('p', { class: 'hint' }, `● managed by the panel · ○ dropped in by hand (kept as-is). ${unmanaged.length ? '' : ''}Folder: ${d.dir}/mods`)));
+      h('p', { class: 'hint' }, `● managed by the panel · ○ dropped in by hand (kept as-is). Folder: ${d.dir}/mods`)));
 }
 
-function openNew() {
+function viewBackups(v) {
+  const d = detail;
+  v.append(h('section', {}, h('h3', {}, 'World backups'),
+    d.backups.length ? h('table', {}, d.backups.map(b => h('tr', {},
+      h('td', {}, b.name), h('td', {}, fmtSize(b.size)), h('td', { style: 'text-align:right' }, new Date(b.at * 1000).toLocaleString()))))
+      : h('p', { class: 'hint' }, 'No backups yet.'),
+    h('p', { class: 'hint' }, `Saved in ${meta.data_dir || 'data'}/backups/${d.id}. A backup is also made automatically before a Minecraft version change. To restore: stop the server, then extract the archive into the server folder in place of the world folder.`),
+    h('div', { style: 'margin-top:10px' }, h('button', { class: 'primary', onclick: () => act('backup') }, 'Back up now'))));
+}
+
+const VIEWS = { console: viewConsole, players: viewPlayers, settings: viewSettings, mods: viewMods, backups: viewBackups };
+
+async function openNew() {
+  $('#newDlg').showModal();
+  await metaP;
   const sel = $('#nVer'); sel.replaceChildren(...meta.versions.map(v => h('option', { value: v }, v)));
   const pr = $('#nPrism');
   pr.replaceChildren(h('option', { value: '' }, '(none)'), ...meta.prism.filter(p => p.loader === 'fabric').map(p => h('option', { value: p.mc }, `${p.name} (${p.mc})`)));
   pr.onchange = () => { if (pr.value) { if (![...sel.options].some(o => o.value === pr.value)) sel.prepend(h('option', { value: pr.value }, pr.value)); sel.value = pr.value; } };
   $('#nPresets').replaceChildren(...PRESETS.map(p => h('label', { class: 'preset' }, h('input', { type: 'checkbox', checked: p.on, 'data-k': p.k }), h('div', {}, h('b', {}, p.label), h('span', {}, p.desc)))));
-  $('#newDlg').showModal();
 }
 
-$('#newBtn').onclick = openNew;
+$('#newBtn').onclick = safe(openNew);
 $('#newCancel').onclick = () => $('#newDlg').close();
 $('#newForm').addEventListener('submit', safe(async e => {
   e.preventDefault();
@@ -417,13 +343,17 @@ $('#newForm').addEventListener('submit', safe(async e => {
 }));
 
 (async () => {
-  meta = await api('GET', '/api/meta');
-  $('#lan').textContent = `LAN ${meta.lan_ip}` + (meta.public_ip ? ` · Internet ${meta.public_ip}` : '');
+  // Servers render right away; the network-backed meta (versions, public IP) arrives in parallel.
+  metaP = api('GET', '/api/meta').then(m => {
+    meta = m;
+    $('#lan').textContent = `LAN ${meta.lan_ip}` + (meta.public_ip ? ` · Internet ${meta.public_ip}` : '');
+    if (detail && tab !== 'console') renderMain(); else if (detail) $('#main .top')?.replaceWith(renderTop());
+  }).catch(e => toast(e.message));
   await refresh();
-  if (servers[0]) await select(servers[0].id);
-  setInterval(safe(refresh), 2000);
+  const [hid, htab] = decodeURIComponent(location.hash.slice(1)).split('/');
+  if (Object.hasOwn(VIEWS, htab ?? '')) tab = htab;
+  const first = servers.find(s => s.id === hid) ?? servers[0];
+  if (first) await select(first.id);
+  setInterval(() => document.hidden || safe(refresh)(), 2000);
   setInterval(pollLog, 1000);
 })().catch(e => toast(e.message));
-</script>
-</body>
-</html>

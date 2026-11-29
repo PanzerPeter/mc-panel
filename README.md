@@ -38,6 +38,7 @@ Ctrl+C on the panel stops every running server cleanly (`stop` command, then wai
   more, plus every other `server.properties` key.
 - **Console** with live log and command input. **Backup** saves a `tar.gz` of the world
   (it runs `save-off` and `save-all` first if the server is running).
+  The **Backups** tab lists them with size and date.
 - **Play** launches the chosen Prism instance straight into the server
   (`prismlauncher --launch <inst> --server 127.0.0.1:<port>`).
 

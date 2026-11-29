@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MC Panel</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<aside>
+  <header><h1>MC Panel</h1><div class="sub" id="lan"></div></header>
+  <div id="list"></div>
+  <footer><button class="primary" id="newBtn">+ New server</button></footer>
+</aside>
+<main id="main"><div class="empty"><div>No server selected.<br>Create one to get started.</div></div></main>
+<div id="toast" hidden></div>
+
+<dialog id="newDlg">
+  <form id="newForm" method="dialog">
+    <h2>New server</h2>
+    <div class="row">
+      <div><label for="nName">Name</label><input id="nName" required value="Survival"></div>
+      <div><label for="nVer">Minecraft version (Fabric)</label><select id="nVer"></select></div>
+    </div>
+    <div class="row">
+      <div><label for="nMem">Memory (MB)</label><input id="nMem" type="number" min="1024" step="512" value="4096"></div>
+      <div><label for="nPrism">Match a Prism instance</label><select id="nPrism"><option value="">(none)</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="nOwner">Your Java name (whitelisted and op)</label><input id="nOwner" placeholder="Steve" autocomplete="off"></div>
+    </div>
+    <label>Mod bundles</label>
+    <div id="nPresets"></div>
+    <label class="preset"><input type="checkbox" id="nEula" required><div><b>I accept the Minecraft EULA</b><span>Required by Mojang to run a server. Read it at aka.ms/MinecraftEULA</span></div></label>
+    <div class="right"><button type="button" id="newCancel">Cancel</button><button class="primary" type="submit">Create</button></div>
+  </form>
+</dialog>
+
+</body>
+</html>
